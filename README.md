@@ -2,6 +2,10 @@
 
 A local-first, zero-config **Manifest V3 Chrome Extension** for scraping job postings in one click, tracking weekly application goals, and exporting clean CSV ranges.
 
+
+<img width="1280" height="800" alt="image" src="https://github.com/user-attachments/assets/07f66360-a7c4-4680-a54e-69087bce1bef" />
+
+
 ## Why
 Tools try to be everything to everyone lately, most Job trackers are trying to roll in resume tailoring, job matching, a full kanban, sometimes, you just need a simple tool for a simple job. 
 
