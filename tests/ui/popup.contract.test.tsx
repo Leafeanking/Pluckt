@@ -61,8 +61,8 @@ describe('Toolbar Popup UI Contract (SPEC §4.1)', () => {
       expect(titleInput.value).toBe('Security Engineer');
     });
 
-    expect(screen.getByLabelText(/location/i)).toHaveValue(
-      expect.stringMatching(/New York, NY/),
+    expect(screen.getByLabelText(/location/i)).toHaveDisplayValue(
+      /New York, NY/,
     );
     expect(screen.getByLabelText(/source|method/i)).toHaveValue(
       'Online - Greenhouse',
@@ -74,9 +74,7 @@ describe('Toolbar Popup UI Contract (SPEC §4.1)', () => {
     expect(moreToggle).toHaveAttribute('aria-expanded', 'false');
     await user.click(moreToggle);
     expect(moreToggle).toHaveAttribute('aria-expanded', 'true');
-    expect(screen.getByLabelText(/salary/i)).toHaveValue(
-      expect.stringMatching(/200,000/),
-    );
+    expect(screen.getByLabelText(/salary/i)).toHaveDisplayValue(/200,000/);
 
     await user.click(screen.getByRole('button', { name: /log application/i }));
 

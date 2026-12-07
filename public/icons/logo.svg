@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" fill="none">
+  <defs>
+    <linearGradient id="pluckt-logo-bg" x1="16" y1="8" x2="112" y2="120" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#94B0B7" />
+      <stop offset="45%" stop-color="#7697A0" />
+      <stop offset="100%" stop-color="#4A707A" />
+    </linearGradient>
+  </defs>
+
+  <!-- Rounded coastal slate-teal badge container -->
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="url(#pluckt-logo-bg)" />
+  <rect
+    x="5.5"
+    y="5.5"
+    width="117"
+    height="117"
+    rx="26.5"
+    stroke="#FFFFFF"
+    stroke-opacity="0.24"
+    stroke-width="2"
+  />
+
+  <!-- Inbox tray silhouette at bottom -->
+  <path
+    d="M24 80H43L48 91H80L85 80H104C106.8 80 109 82.2 109 85V99C109 104 105 108 100 108H28C23 108 19 104 19 99V85C19 82.2 21.2 80 24 80Z"
+    fill="#DDDDDA"
+  />
+
+  <!-- Layer 1 (Back): Hand back, wrist, and curled index finger behind paper -->
+  <path
+    d="M113 18L90 21C85 21.5 81 19 75 19C67 19 61 24 60 32L59 38L88 40L114 34Z"
+    fill="#FFFFFF"
+    stroke="#3B5B63"
+    stroke-width="5"
+    stroke-linejoin="round"
+  />
+  <path
+    d="M113 18L90 21C85 21.5 81 19 75 19C67 19 61 24 60 32L59 38L88 40L114 34Z"
+    fill="#FFFFFF"
+  />
+
+  <!-- Layer 2 (Middle): Lifted curved document sheet overlapping the back finger -->
+  <path
+    d="M27 45C35 41 57 31 74 28C79 44 85 59 95 72C82 78 68 85 54 88C41 78 32 62 27 45Z"
+    fill="#FFFFFF"
+    stroke="#3B5B63"
+    stroke-width="5"
+    stroke-linejoin="round"
+  />
+  <path
+    d="M27 45C35 41 57 31 74 28C79 44 85 59 95 72C82 78 68 85 54 88C41 78 32 62 27 45Z"
+    fill="#FFFFFF"
+  />
+
+  <!-- Two bold document lines on the lifted sheet -->
+  <path
+    d="M38 55L57 47"
+    stroke="#3B5B63"
+    stroke-width="6"
+    stroke-linecap="round"
+  />
+  <path
+    d="M45 68L68 58"
+    stroke="#3B5B63"
+    stroke-width="6"
+    stroke-linecap="round"
+  />
+
+  <!-- Layer 3 (Front): Thumb + palm gripping the front of the sheet -->
+  <path
+    d="M114 34L89 40L72 47C67 49 62 46 62 41C62 37 66 34 71 31L79 27L92 24L113 21Z"
+    fill="#FFFFFF"
+  />
+  <path
+    d="M79 27L68 33C64 35.5 62 39 62.5 42.5C63.5 46.5 68 48 72.5 46L89 39.5L114 34"
+    stroke="#3B5B63"
+    stroke-width="4.5"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+</svg>
