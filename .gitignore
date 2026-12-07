@@ -1,0 +1,30 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+build/
+*.tsbuildinfo
+
+# Packaging & Chrome Extension keys
+*.crx
+*.pem
+*.zip
+
+# Environment & local config
+.env
+.env.*
+!.env.example
+
+# Logs & test coverage
+logs/
+*.log
+npm-debug.log*
+coverage/
+
+# Editor & OS files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
