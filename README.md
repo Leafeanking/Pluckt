@@ -6,6 +6,16 @@ A local-first, zero-config **Manifest V3 Chrome Extension** for scraping job pos
 
 - [**Architecture (`docs/ARCHITECTURE.md`)**](./docs/ARCHITECTURE.md) — System topology, Manifest V3 contexts (Popup, Native Side Panel, Ephemeral Service Worker), two-tier deterministic + Chrome Built-in AI (`LanguageModel` / Gemini Nano) extraction pipeline, and `chrome.storage.local` reactive state design.
 - [**Functional Specification (`docs/SPEC.md`)**](./docs/SPEC.md) — Data models, Sunday–Saturday / Monday–Sunday weekly grouping & goal math, UI flows, URL normalization, RFC-4180 CSV export specification, and acceptance criteria.
+- [**Testing Contract & Definition of Done (`docs/TESTING_CONTRACT.md`)**](./docs/TESTING_CONTRACT.md) — Executable Vitest + TypeScript contract suites defining the automated Definition of Done.
+
+## Development & Verification
+
+```bash
+npm install
+npm run typecheck   # Strict TypeScript contract check
+npm test            # Run all Vitest contract suites
+npm run build       # Build unpacked MV3 extension to dist/
+```
 
 ## Key Capabilities
 
