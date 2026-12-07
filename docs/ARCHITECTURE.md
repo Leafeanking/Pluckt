@@ -1,10 +1,10 @@
-# Architecture — Unemployment Job Application Tracker
+# Architecture — Pluckt Job Application Tracker
 
 ## 1. System Overview
 
-The **Unemployment Job Application Tracker** is a Manifest V3 (MV3) Chrome Extension built with **TypeScript**, **React**, and **Vite**. It runs 100% locally in the user's browser with zero backend servers, zero external API keys, and zero paid services.
+**Pluckt** is a Manifest V3 (MV3) Chrome Extension built with **TypeScript**, **React**, and **Vite**. It runs 100% locally in the user's browser with zero backend servers, zero external API keys, and zero paid services.
 
-Its architecture separates quick page capture (**Toolbar Popup**), extended weekly claim management and CSV reporting (**Chrome Native Side Panel**), background badge synchronization (**Ephemeral Service Worker**), and a two-tier extraction engine (**Deterministic DOM/JSON-LD Scraper + Chrome Built-in `LanguageModel` Gemini Nano Fallback**).
+Its architecture separates quick page capture (**Toolbar Popup**), weekly application management and CSV reporting (**Chrome Native Side Panel**), background badge synchronization (**Ephemeral Service Worker**), and a two-tier extraction engine (**Deterministic DOM/JSON-LD Scraper + Chrome Built-in `LanguageModel` Gemini Nano Fallback**).
 
 ```mermaid
 flowchart TB
@@ -19,8 +19,8 @@ flowchart TB
     Extractor["Injected Page Extractor (src/scraper/pageExtractor.ts)\nRuns via chrome.scripting.executeScript"]
     BuiltInAI["Edge AI Refiner (src/scraper/builtInAi.ts)\nChrome Built-in LanguageModel (Gemini Nano)"]
     Storage[("chrome.storage.local\n(storage + unlimitedStorage)")]
-    SidePanel["Side Panel Drawer (src/sidepanel)\nWeekly Claim Groups, Search, Edit & CSV Range Export"]
-    SW["Service Worker (src/background/service-worker.ts)\nToolbar Quota Badge, Context Menu & Daily Rollover Alarm"]
+    SidePanel["Side Panel Drawer (src/sidepanel)\nWeekly Groups, Search, Edit & CSV Range Export"]
+    SW["Service Worker (src/background/service-worker.ts)\nToolbar Goal Badge, Context Menu & Daily Rollover Alarm"]
   end
 
   Popup -->|"1. Injects on open (http/https)"| Extractor
@@ -43,7 +43,7 @@ flowchart TB
 ### 2.1 Toolbar Popup (`popup.html` / `src/popup/`)
 - **Lifecycle**: Opens on extension toolbar icon click (`action.default_popup`); closes when focus leaves.
 - **Responsibilities**:
-  - Reads `chrome.storage.local` immediately to render the **Current Claim-Week Quota Bar** (e.g., `3 / 4 applications this week`) and an **"Open Drawer"** button.
+  - Reads `chrome.storage.local` immediately to render the **Current Weekly Goal Progress Bar** (e.g., `3 / 4 applications this week`) and an **"Open Drawer"** button.
   - Queries the active tab (`chrome.tabs.query({ active: true, currentWindow: true })`).
   - Checks whether the active tab is a scrapable web URL (`http:` or `https:`) and whether its normalized URL matches an already-logged `ApplicationRecord`.
   - **Smart Auto-Preview**: On unlogged web tabs, executes `extractJobFromPage` via `chrome.scripting.executeScript` and populates the compact capture form so the user can review/edit and save in a single click.
@@ -51,10 +51,10 @@ flowchart TB
   - Opens Chrome's docked Side Panel (`chrome.sidePanel.open({ windowId })`) when the user clicks **"Open Drawer"**.
 
 ### 2.2 Docked Side Panel (`sidepanel.html` / `src/sidepanel/`)
-- **Lifecycle**: Persistent per-window extension surface docked alongside web content (`chrome.sidePanel`). Stays open across tab switches so users can review weeks while browsing or filing weekly state unemployment certifications.
+- **Lifecycle**: Persistent per-window extension surface docked alongside web content (`chrome.sidePanel`). Stays open across tab switches so users can review their history and weekly progress while browsing.
 - **Responsibilities**:
   - Subscribes to `chrome.storage.onChanged` for instant live updates whenever an application is logged from the Popup.
-  - Buckets all `ApplicationRecord` entries into **Claim Weeks** (defaulting to Sunday `00:00:00` – Saturday `23:59:59`, configurable in Settings).
+  - Buckets all `ApplicationRecord` entries into **Application Weeks** (defaulting to Sunday `00:00:00` – Saturday `23:59:59`, configurable in Settings).
   - Supports week-level sorting (newest week first / oldest week first), search across company/title/location/notes, and status filtering.
   - Provides inline viewing of full job descriptions, record editing, status updates, deletion, and manual `+ Add Application` / `+ Capture Active Tab` actions.
   - Hosts the **CSV Range Exporter** (1-click per-week CSV export + preset/custom date range export with configurable description column modes) and **Settings / JSON Backup & Restore**.
@@ -62,9 +62,9 @@ flowchart TB
 ### 2.3 Background Service Worker (`src/background/service-worker.ts`)
 - **Lifecycle**: Ephemeral Manifest V3 event-driven worker (stores **zero** in-memory global state; reads from `chrome.storage.local` on every event).
 - **Responsibilities**:
-  - **Live Toolbar Quota Badge**: Computes the number of applications logged in the current Claim Week and updates `chrome.action.setBadgeText` and `chrome.action.setBadgeBackgroundColor` (blue/amber while below weekly goal; green once weekly goal is met).
-  - **Triggers**: Recomputes badge on `chrome.runtime.onInstalled`, `chrome.runtime.onStartup`, `chrome.storage.onChanged`, and a periodic `chrome.alarms` rollover check (`claim-week-rollover`) so the badge resets cleanly when a new claim week begins.
-  - **Context Menu**: Registers an `"Open Application Tracker Drawer"` item on the extension action context menu so users can jump straight into the Side Panel in one click without opening the Popup first.
+  - **Live Toolbar Badge**: Computes the number of applications logged in the current week and updates `chrome.action.setBadgeText` and `chrome.action.setBadgeBackgroundColor` (blue while below weekly goal; green once weekly goal is met).
+  - **Triggers**: Recomputes badge on `chrome.runtime.onInstalled`, `chrome.runtime.onStartup`, `chrome.storage.onChanged`, and a periodic `chrome.alarms` rollover check (`week-rollover`) so the badge resets cleanly when a new week begins.
+  - **Context Menu**: Registers an `"Open Pluckt Drawer"` item on the extension action context menu so users can jump straight into the Side Panel in one click without opening the Popup first.
 
 ---
 
@@ -99,7 +99,7 @@ All persistent data lives in **`chrome.storage.local`** under versioned keys:
 |---|---|---|
 | `tracker_schema_version` | `number` | Current storage schema version (`1`) for safe future migrations |
 | `tracker_applications` | `ApplicationRecord[]` | Array of all logged job applications (sorted/indexed in memory) |
-| `tracker_settings` | `TrackerSettings` | Claim-week start day, weekly quota goal, default CSV description mode |
+| `tracker_settings` | `TrackerSettings` | Week start day, weekly application goal, default CSV description mode |
 
 Why `chrome.storage.local` + `"unlimitedStorage"`:
 - Works identically across **Service Worker**, **Popup**, and **Side Panel** (unlike `localStorage`, which is unavailable in MV3 Service Workers).
@@ -112,13 +112,13 @@ Why `chrome.storage.local` + `"unlimitedStorage"`:
 
 | Permission | Justification |
 |---|---|
-| `storage` | Persist logged job applications and user claim-week preferences locally on the device. |
-| `unlimitedStorage` | Allow storing thousands of full-text job descriptions over multi-month job searches without hitting the 10 MB cap. |
+| `storage` | Persist logged job applications and weekly goal preferences locally on the device. |
+| `unlimitedStorage` | Allow storing thousands of full-text job descriptions over long job searches without hitting the 10 MB cap. |
 | `sidePanel` | Display the docked weekly applications drawer and CSV export interface alongside web pages. |
 | `tabs` | Read the active tab's URL and title from both the Popup and Side Panel to detect duplicate URLs and capture metadata. |
 | `scripting` | Execute the on-demand job extractor script in the active tab when capturing an application. |
 | `contextMenus` | Provide a right-click action shortcut to open the Side Panel drawer directly. |
-| `alarms` | Refresh the toolbar weekly quota badge across midnight/claim-week boundaries in an ephemeral MV3 service worker. |
+| `alarms` | Refresh the toolbar weekly goal badge across midnight/week boundaries in an ephemeral MV3 service worker. |
 | `host_permissions: ["<all_urls>"]` | Job postings live on thousands of independent company domains and ATS subdomains; required so on-demand extraction works on any employer career site from both Popup and Side Panel. |
 
 ### MV3 Compliance Invariants
@@ -132,7 +132,7 @@ Why `chrome.storage.local` + `"unlimitedStorage"`:
 ## 6. Repository & Build Layout
 
 ```text
-applicationTracker/
+Pluckt/
 ├── docs/
 │   ├── ARCHITECTURE.md         # System topology, MV3 boundaries, scraping & storage design
 │   └── SPEC.md                 # Functional requirements, data schemas, week math & CSV spec
@@ -148,7 +148,7 @@ applicationTracker/
 │   │   ├── repository.ts       # CRUD operations, duplicate checks, JSON import/export
 │   │   └── useTrackerStore.ts  # React hook subscribing to chrome.storage.onChanged
 │   ├── utils/
-│   │   ├── claimWeek.ts        # Claim-week start/end calculation, grouping & quota progress
+│   │   ├── week.ts             # Week start/end calculation, grouping & goal progress
 │   │   ├── csv.ts              # RFC-4180 + UTF-8 BOM CSV builder & browser download helper
 │   │   └── url.ts              # Tracking-param stripping & canonical URL comparison
 │   ├── scraper/
@@ -159,13 +159,13 @@ applicationTracker/
 │   ├── popup/
 │   │   ├── index.html
 │   │   ├── main.tsx
-│   │   └── PopupApp.tsx        # Smart Auto-Preview capture form + quota header
+│   │   └── PopupApp.tsx        # Smart Auto-Preview capture form + weekly goal header
 │   ├── sidepanel/
 │   │   ├── index.html
 │   │   ├── main.tsx
 │   │   ├── SidePanelApp.tsx    # Weekly accordion drawer, search/filter, inline editor
 │   │   ├── CsvExportModal.tsx  # Week presets, custom date range & description mode toggle
-│   │   └── SettingsModal.tsx   # Claim-week cycle, weekly goal & JSON backup/restore
+│   │   └── SettingsModal.tsx   # Week cycle, weekly goal & JSON backup/restore
 │   └── styles/
 │       └── global.css          # Design tokens, responsive Popup & Side Panel styling
 ├── CHROMEWEBSTORE.md           # Store listing copy & plain-English permission justifications
